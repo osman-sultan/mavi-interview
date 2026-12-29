@@ -1,6 +1,11 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [
+      new URL("https://raw.githubusercontent.com/PokeAPI/sprites/**"),
+    ],
+  },
   // The browser only talks to Next. FastAPI sits behind /api, so no CORS setup.
   async rewrites() {
     return [

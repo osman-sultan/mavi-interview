@@ -80,6 +80,26 @@
   --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
   --sidebar-border: oklch(0.923 0.003 48.717);
   --sidebar-ring: oklch(0.709 0.01 56.259);
+
+  /* Pokémon types. Used as tints and dots, never as text. */
+  --type-normal: oklch(0.68 0.03 95);
+  --type-fighting: oklch(0.6 0.17 35);
+  --type-flying: oklch(0.7 0.1 265);
+  --type-poison: oklch(0.58 0.18 320);
+  --type-ground: oklch(0.7 0.12 75);
+  --type-rock: oklch(0.64 0.09 90);
+  --type-bug: oklch(0.7 0.16 120);
+  --type-ghost: oklch(0.52 0.12 295);
+  --type-steel: oklch(0.68 0.03 240);
+  --type-fire: oklch(0.7 0.18 48);
+  --type-water: oklch(0.64 0.15 250);
+  --type-grass: oklch(0.68 0.17 145);
+  --type-electric: oklch(0.82 0.16 92);
+  --type-psychic: oklch(0.67 0.19 5);
+  --type-ice: oklch(0.78 0.09 205);
+  --type-dragon: oklch(0.55 0.2 280);
+  --type-dark: oklch(0.45 0.03 50);
+  --type-fairy: oklch(0.76 0.13 345);
 }
 
 .dark {

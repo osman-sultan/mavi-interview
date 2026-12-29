@@ -12,7 +12,7 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 })
 
-export const metadata: Metadata = { title: "New app" }
+export const metadata: Metadata = { title: "Pokédex" }
 
 export default function RootLayout({
   children,

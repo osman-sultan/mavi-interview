@@ -1,13 +1,19 @@
 import logging
+from math import ceil
+from typing import Annotated
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from httpx2 import HTTPError
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
+
+from app.pokedex import PokedexDep, Pokemon
 
 logger = logging.getLogger("uvicorn.error")
 
-app = FastAPI(title="Interview app")
+PAGE_SIZE = 24
+
+app = FastAPI(title="Pokédex")
 
 
 @app.exception_handler(HTTPError)
@@ -24,3 +30,27 @@ async def outside_api_failed(request: Request, error: Exception) -> JSONResponse
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+class PokemonPage(BaseModel):
+    items: list[Pokemon]
+    page: int
+    total_pages: int
+    total: int
+
+
+@app.get("/api/pokemon")
+async def list_pokemon(
+    pokedex: PokedexDep, page: Annotated[int, Query(ge=1)] = 1
+) -> PokemonPage:
+    """One page of Pokémon. A page past the end returns the last page."""
+    matches = await pokedex.all()
+    total_pages = max(1, ceil(len(matches) / PAGE_SIZE))
+    page = min(page, total_pages)
+    start = (page - 1) * PAGE_SIZE
+    return PokemonPage(
+        items=matches[start : start + PAGE_SIZE],
+        page=page,
+        total_pages=total_pages,
+        total=len(matches),
+    )
