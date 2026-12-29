@@ -1,0 +1,14 @@
+language js
+
+or {
+  JsStringLiteralExpression(),
+  JsxString(),
+  JsTemplateChunkElement()
+} as $text where {
+  $text <: or {
+    r"[\s\S]*(?:^|[\s\"'`:!])(?:bg|text|border|ring|outline|divide|fill|stroke|from|via|to|shadow|accent|caret|decoration|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-[0-9]{2,3})?(?:[\s\"'`/!][\s\S]*)?",
+    r"[\s\S]*-\[(?:#|rgb|hsl|oklch)[\s\S]*",
+    r"[\"']#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})[\"']"
+  },
+  register_diagnostic(span=$text, message="Raw color. Use a theme color such as bg-primary, text-muted-foreground or var(--chart-1), or a component variant. For a new color, add a variable to app/globals.css.")
+}

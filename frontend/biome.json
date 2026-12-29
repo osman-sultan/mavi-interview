@@ -30,7 +30,20 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react": {
+                "importNames": ["useEffect", "useLayoutEffect"],
+                "message": "No effects in components. Fetch with TanStack Query, compute values during render, or handle it in the event handler. To sync with something outside React, such as a timer or a map, write a hook in hooks/."
+              }
+            }
+          }
+        }
+      }
     },
     "domains": {
       "next": "recommended",
@@ -49,5 +62,18 @@
       "semicolons": "asNeeded",
       "trailingCommas": "es5"
     }
-  }
+  },
+  "plugins": ["./lint/no-raw-colors.grit"],
+  "overrides": [
+    {
+      "includes": ["hooks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    }
+  ]
 }

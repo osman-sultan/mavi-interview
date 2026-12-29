@@ -11,6 +11,8 @@ Built live in about an hour, with someone watching. `frontend/` is Next.js and s
 - Fewer features, finished properly. Every view of data has loading, empty and error states.
 - Prove changes in the running app with the `verify-app` skill. Passing checks is not proof.
 - Never weaken a check to make it pass. If a check seems wrong, say so.
+- Look up library docs with Context7 before using an API you're not sure of. Versions here are newer than your training data.
+- Use `architect`, `prototype`, `grilling` and `diagnosing-bugs` only when the user asks for them by name.
 - No subagents, spec files, new test frameworks or extra services unless asked.
 - Keep each change small enough to read and explain. Commits are small, with no agent attribution.
 
@@ -22,5 +24,7 @@ Built live in about an hour, with someone watching. `frontend/` is Next.js and s
 - Frontend: fetch with TanStack Query and `api()` from `lib/api.ts`. Its types mirror the Pydantic models, so change both together.
 - Add UI pieces with `bunx --bun shadcn@latest add <name>` inside `frontend/`.
 - TypeScript is 7, so linting is Biome. Don't add ESLint: its TypeScript plugin doesn't support 7 yet.
+- Lint also blocks raw colors and `useEffect` in components. The message says what to do instead.
+- Skills live in `.agents/skills`. `.claude/skills` is a link to it.
 - Keys go in `backend/.env`, never in the frontend.
 - If data has to be saved, `uv add sqlmodel` and use a SQLite file.

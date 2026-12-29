@@ -1,0 +1,11 @@
+{
+  "check-before-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/check-before-stop.mjs",
+        "timeout": 30
+      }
+    ]
+  }
+}

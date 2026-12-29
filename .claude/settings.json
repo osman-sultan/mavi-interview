@@ -1,6 +1,8 @@
 {
   "skillOverrides": {
     "diagnosing-bugs": "user-invocable-only",
+    "prototype": "user-invocable-only",
+    "grilling": "user-invocable-only",
     "ui-taste": "user-invocable-only"
   },
   "hooks": {
@@ -9,7 +11,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-before-stop.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/hooks/check-before-stop.mjs\"",
             "timeout": 30
           }
         ]

@@ -13,7 +13,9 @@ App: http://localhost:3000. API docs: http://localhost:8000/docs.
 
 ## Where the setup comes from
 
-- pstack (Lauren Tan): the `architect` skill, proving work in the running app, not blocking on the human.
-- Matt Pocock: the `diagnosing-bugs` skill, one round of questions with suggested answers.
+- pstack (Lauren Tan): the `architect` skill, a scripted way to drive the real app (`verify-app`), lint rules and hooks instead of reminders.
+- Matt Pocock: the `prototype`, `grilling` and `diagnosing-bugs` skills.
 - Addy Osmani: thin slices, stated assumptions, checking outside data where it enters.
 - Official skills from shadcn/ui, FastAPI and Vercel.
+
+Works with Claude Code and Antigravity (Gemini). Both read `AGENTS.md`, the same skills and the same stop hook.

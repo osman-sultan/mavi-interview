@@ -1,13 +1,17 @@
 // Type checks and lints the side that changed before the agent finishes a turn.
 // Sends the agent back once. After that, or after 20 seconds, it lets the turn end and says so.
+// Used by Claude Code (.claude/settings.json) and Antigravity (.agents/hooks.json), which expect different replies.
 import { execFile, execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 
-const root = process.env.CLAUDE_PROJECT_DIR
+const root = fileURLToPath(new URL("../..", import.meta.url))
 const input = JSON.parse(readFileSync(0, "utf8"))
+const antigravity = "continuationActive" in input
+const alreadySentBack = antigravity ? input.continuationActive : input.stop_hook_active
 const commands = {
   frontend: [["bun", "run", "typecheck"], ["bun", "run", "lint"]],
   backend: [["uv", "run", "ruff", "check"], ["uv", "run", "ty", "check"]],
@@ -30,7 +34,19 @@ function run(side, [command, ...args]) {
   })
 }
 
-const say = (systemMessage) => console.log(JSON.stringify({ systemMessage }))
+const say = (message) => {
+  if (antigravity) console.error(message)
+  else console.log(JSON.stringify({ systemMessage: message }))
+}
+
+function sendBack(message) {
+  if (antigravity) {
+    console.log(JSON.stringify({ decision: "continue", reason: message }))
+    process.exit(0)
+  }
+  console.error(message)
+  process.exit(2)
+}
 
 const changed = Object.keys(commands)
   .map((side) => ({ side, print: fingerprint(side), record: join(tmpdir(), `checked-${sha(root + side).slice(0, 12)}`) }))
@@ -47,10 +63,10 @@ const results = await Promise.all(
 const bad = results.flat().filter((result) => !result.ok)
 const failed = bad.filter((result) => !result.timedOut)
 
-if (failed.length > 0 && !input.stop_hook_active) {
+if (failed.length > 0 && !alreadySentBack) {
   const details = failed.map(({ name, output }) => `${name}\n${output.split("\n").slice(-30).join("\n")}`).join("\n\n")
-  console.error(`These checks failed. Fix them, or say what is blocking you.\n\n${details}`)
-  process.exit(2)
+  sendBack(`These checks failed. Fix them, or say what is blocking you.\n\n${details}`)
 }
 if (failed.length > 0) say(`Still failing: ${failed.map((result) => result.name).join(", ")}`)
 else if (bad.length > 0) say(`Not checked, took over 20 seconds: ${bad.map((result) => result.name).join(", ")}`)
+if (antigravity) console.log(JSON.stringify({ decision: "stop" }))
