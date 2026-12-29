@@ -1,5 +1,7 @@
 """Turns PokéAPI names such as "mr-mime" into the names people know."""
 
+import unicodedata
+
 # Everything else reads correctly once hyphens become spaces.
 EXCEPTIONS = {
     "nidoran-f": "Nidoran♀",
@@ -25,3 +27,10 @@ EXCEPTIONS = {
 
 def display_name(api_name: str) -> str:
     return EXCEPTIONS.get(api_name) or api_name.replace("-", " ").title()
+
+
+def searchable(text: str) -> str:
+    """Letters and digits only, so "mr mime" matches "Mr. Mime"."""
+    text = text.replace("♀", "f").replace("♂", "m")
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if c.isalnum()).casefold()

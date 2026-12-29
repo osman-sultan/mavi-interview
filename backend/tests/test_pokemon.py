@@ -34,24 +34,59 @@ def ids(body: dict) -> list[int]:
 
 def test_lists_pokemon_in_number_order_without_alternate_forms(client: TestClient):
     body = client.get("/api/pokemon").json()
-    assert ids(body) == [1, 25, 29, 122, 128, 133, 134, 172]
-    assert body["total"] == 8
+    assert ids(body) == [1, 25, 26, 29, 122, 128, 133, 134, 172]
+    assert body["total"] == 9
     assert body["items"][0] == {
         "id": 1,
         "name": "Bulbasaur",
         "types": ["grass", "poison"],
         "generation": 1,
-        "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master"
+        "stage": "none",
+        "image": "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master"
         "/sprites/pokemon/other/official-artwork/1.png",
     }
 
 
 def test_pages(client: TestClient, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(main, "PAGE_SIZE", 3)
-    assert ids(client.get("/api/pokemon?page=2").json()) == [122, 128, 133]
+    assert ids(client.get("/api/pokemon?page=2").json()) == [29, 122, 128]
     last = client.get("/api/pokemon?page=99").json()
-    assert (last["page"], last["total_pages"], ids(last)) == (3, 3, [134, 172])
+    assert (last["page"], last["total_pages"], ids(last)) == (3, 3, [133, 134, 172])
     assert client.get("/api/pokemon?page=0").status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ({"search": "CHU"}, [25, 26, 172]),
+        ({"search": "mr mime"}, [122]),
+        ({"search": "Mr. Mime"}, [122]),
+        ({"search": "25"}, [25]),
+        ({"search": "#0025"}, [25]),
+        ({"search": "# 25"}, [25]),
+        ({"search": "nidoran♀"}, [29]),
+        ({"search": "nidoran♂"}, []),
+        ({"search": "  "}, [1, 25, 26, 29, 122, 128, 133, 134, 172]),
+        ({"search": "?!"}, []),
+        ({"search": "agumon"}, []),
+        ({"type": "poison"}, [1, 29]),
+        ({"generation": 2}, [172]),
+        ({"stage": "first"}, [133, 172]),
+        ({"stage": "second"}, [25, 134]),
+        ({"stage": "third"}, [26]),
+        ({"stage": "none"}, [1, 29, 122, 128]),
+        ({"search": "chu", "generation": 1, "stage": "second"}, [25]),
+    ],
+)
+def test_search_and_filters(client: TestClient, query: dict, expected: list[int]):
+    body = client.get("/api/pokemon", params=query).json()
+    assert ids(body) == expected
+    assert body["total"] == len(expected)
+
+
+def test_no_results_is_one_empty_page(client: TestClient):
+    body = client.get("/api/pokemon?search=agumon&page=4").json()
+    assert body == {"items": [], "page": 1, "total_pages": 1, "total": 0}
 
 
 def test_loads_once(client: TestClient, pokeapi: FakePokeApi):
@@ -65,7 +100,7 @@ def test_recovers_after_a_failed_load(client: TestClient, pokeapi: FakePokeApi):
     pokeapi.down = True
     assert client.get("/api/pokemon").status_code == 502
     pokeapi.down = False
-    assert client.get("/api/pokemon").json()["total"] == 8
+    assert client.get("/api/pokemon").json()["total"] == 9
 
 
 @pytest.mark.parametrize(
@@ -76,6 +111,7 @@ def test_recovers_after_a_failed_load(client: TestClient, pokeapi: FakePokeApi):
         ("mr-mime", "Mr. Mime"),
         ("ho-oh", "Ho-Oh"),
         ("nidoran-f", "Nidoran♀"),
+        ("flabebe", "Flabébé"),
     ],
 )
 def test_display_names(api_name: str, shown: str):

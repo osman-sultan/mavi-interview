@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { Artwork } from "@/components/artwork"
 import { TypeBadge } from "@/components/type-badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -13,13 +13,7 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
           backgroundColor: `color-mix(in oklab, var(--type-${pokemon.types[0]}) 18%, transparent)`,
         }}
       >
-        <Image
-          src={pokemon.image}
-          alt=""
-          width={128}
-          height={128}
-          className="size-28 object-contain sm:size-32"
-        />
+        <Artwork src={pokemon.image} className="size-28 sm:size-32" />
       </div>
       <CardContent className="flex flex-col gap-2">
         <div>

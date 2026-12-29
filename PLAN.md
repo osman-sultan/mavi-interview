@@ -27,6 +27,7 @@ The backend builds one list of all Pokémon on the first request and keeps it in
 
 - Evolution means stage in the family: first, second or third. Pikachu is second, because Pichu comes before it. The 199 Pokémon with no evolutions get their own option, "Does not evolve", so they don't crowd the first stage.
 - One choice per filter. A type matches either of a Pokémon's types.
+- Artwork comes from the jsDelivr CDN, which serves the same files. GitHub's own file host refused one during testing.
 - Names use the species name, so "Deoxys" rather than "deoxys-normal". Hyphens become spaces, with a short list of exceptions such as Ho-Oh, Mr. Mime, Farfetch'd, Flabébé and Nidoran♀.
 
 ## Left out

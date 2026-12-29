@@ -35,3 +35,14 @@ class TypeResource(BaseModel):
 class GenerationResource(BaseModel):
     id: int
     pokemon_species: list[Link]
+
+
+class EvolutionNode(BaseModel):
+    """A Pokémon and everything it evolves into, as a tree."""
+
+    species: Link
+    evolves_to: list[EvolutionNode]
+
+
+class EvolutionResource(BaseModel):
+    chain: EvolutionNode

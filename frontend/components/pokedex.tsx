@@ -1,8 +1,8 @@
 "use client"
 
-import { WarningCircleIcon } from "@phosphor-icons/react"
+import { MagnifyingGlassIcon, WarningCircleIcon } from "@phosphor-icons/react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useSearchParams } from "next/navigation"
+import { FilterBar } from "@/components/filter-bar"
 import { Pagination } from "@/components/pagination"
 import { PokemonCard, PokemonCardSkeleton } from "@/components/pokemon-card"
 import { Button } from "@/components/ui/button"
@@ -14,6 +14,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { Skeleton } from "@/components/ui/skeleton"
+import { type Filters, toQuery, usePokedexUrl } from "@/hooks/use-pokedex-url"
 import { api } from "@/lib/api"
 import type { PokemonPage } from "@/lib/pokemon"
 import { cn } from "@/lib/utils"
@@ -21,16 +23,21 @@ import { cn } from "@/lib/utils"
 const GRID = "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
 const SKELETONS = Array.from({ length: 24 }, (_, index) => `skeleton-${index}`)
 
-/** Anything in the URL that isn't a page number counts as page 1. */
-function readPage(value: string | null) {
-  return value && /^[1-9]\d{0,5}$/.test(value) ? Number(value) : 1
+export function Pokedex() {
+  const { filters, page } = usePokedexUrl()
+  return (
+    <div className="flex flex-col gap-6">
+      <FilterBar filters={filters} />
+      <Results filters={filters} page={page} />
+    </div>
+  )
 }
 
-export function Pokedex() {
-  const page = readPage(useSearchParams().get("page"))
+function Results({ filters, page }: { filters: Filters; page: number }) {
+  const query = toQuery(filters, page)
   const { data, error, isPlaceholderData, isFetching, refetch } = useQuery({
-    queryKey: ["pokemon", page],
-    queryFn: () => api<PokemonPage>(`/pokemon?page=${page}`),
+    queryKey: ["pokemon", query],
+    queryFn: () => api<PokemonPage>(`/pokemon?${query}`),
     placeholderData: keepPreviousData,
   })
 
@@ -40,6 +47,19 @@ export function Pokedex() {
         <p aria-live="polite" className="text-muted-foreground text-sm">
           {data.total.toLocaleString("en")} Pokémon
         </p>
+        {data.total === 0 && (
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <MagnifyingGlassIcon />
+              </EmptyMedia>
+              <EmptyTitle>No Pokémon found</EmptyTitle>
+              <EmptyDescription>
+                Check the spelling, or remove a filter.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
         <ul
           aria-busy={isPlaceholderData}
           className={cn(
@@ -54,12 +74,14 @@ export function Pokedex() {
             </li>
           ))}
         </ul>
-        <Pagination
-          // The requested page, not the one still on screen while it loads.
-          page={Math.min(page, data.total_pages)}
-          totalPages={data.total_pages}
-          hrefFor={(target) => (target === 1 ? "/" : `/?page=${target}`)}
-        />
+        {data.total_pages > 1 && (
+          <Pagination
+            // The requested page, not the one still on screen while it loads.
+            page={Math.min(page, data.total_pages)}
+            totalPages={data.total_pages}
+            hrefFor={(target) => `/?${toQuery(filters, target)}`}
+          />
+        )}
       </div>
     )
   }
@@ -83,10 +105,19 @@ export function Pokedex() {
     )
   }
 
-  return <PokedexSkeleton />
+  return <ResultsSkeleton />
 }
 
 export function PokedexSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-28 lg:h-8" />
+      <ResultsSkeleton />
+    </div>
+  )
+}
+
+function ResultsSkeleton() {
   return (
     <div className="flex flex-col gap-6">
       <p role="status" className="text-muted-foreground text-sm">
