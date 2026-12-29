@@ -89,6 +89,36 @@ def test_no_results_is_one_empty_page(client: TestClient):
     assert body == {"items": [], "page": 1, "total_pages": 1, "total": 0}
 
 
+def test_details(client: TestClient):
+    body = client.get("/api/pokemon/25").json()
+    family = body.pop("family")
+    assert body == {
+        "height_m": 0.4,
+        "weight_kg": 6.0,
+        "abilities": [
+            {"name": "Static", "hidden": False},
+            {"name": "Lightning Rod", "hidden": True},
+        ],
+        "stats": [{"name": "hp", "value": 35}],
+    }
+    assert [[p["name"] for p in stage] for stage in family] == [
+        ["Pichu"],
+        ["Pikachu"],
+        ["Raichu"],
+    ]
+
+
+def test_details_when_pokeapi_fails(client: TestClient, pokeapi: FakePokeApi):
+    client.get("/api/pokemon")
+    pokeapi.down = True
+    assert client.get("/api/pokemon/25").status_code == 502
+
+
+def test_details_of_a_missing_pokemon(client: TestClient):
+    # 10080 is a real PokéAPI number, but an alternate form we leave out.
+    assert client.get("/api/pokemon/10080").status_code == 404
+
+
 def test_loads_once(client: TestClient, pokeapi: FakePokeApi):
     client.get("/api/pokemon")
     calls = len(pokeapi.calls)

@@ -39,6 +39,15 @@ export type Pokemon = {
   image: string
 }
 
+export type PokemonDetails = {
+  height_m: number
+  weight_kg: number
+  abilities: { name: string; hidden: boolean }[]
+  stats: { name: string; value: number }[]
+  /** One list per evolution stage. */
+  family: Pokemon[][]
+}
+
 export type PokemonPage = {
   items: Pokemon[]
   page: number

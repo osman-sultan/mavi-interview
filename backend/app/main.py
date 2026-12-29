@@ -2,12 +2,12 @@ import logging
 from math import ceil
 from typing import Annotated
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from httpx2 import HTTPError
 from pydantic import BaseModel, Field, ValidationError
 
-from app.pokedex import Filters, PokedexDep, Pokemon
+from app.pokedex import Filters, PokedexDep, Pokemon, PokemonDetails
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -58,3 +58,11 @@ async def list_pokemon(
         total_pages=total_pages,
         total=len(matches),
     )
+
+
+@app.get("/api/pokemon/{id}")
+async def get_pokemon(id: int, pokedex: PokedexDep) -> PokemonDetails:
+    details = await pokedex.details(id)
+    if details is None:
+        raise HTTPException(404, "There is no Pokémon with that number.")
+    return details

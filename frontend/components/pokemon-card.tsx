@@ -4,9 +4,17 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatNumber, type Pokemon } from "@/lib/pokemon"
 
-export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
+type Props = {
+  pokemon: Pokemon
+  onOpen: () => void
+}
+
+export function PokemonCard({ pokemon, onOpen }: Props) {
   return (
-    <Card size="sm" className="h-full pt-0">
+    <Card
+      size="sm"
+      className="relative h-full pt-0 transition-shadow hover:shadow-md has-focus-visible:ring-3 has-focus-visible:ring-ring"
+    >
       <div
         className="flex justify-center p-4"
         style={{
@@ -20,7 +28,17 @@ export function PokemonCard({ pokemon }: { pokemon: Pokemon }) {
           <p className="text-muted-foreground text-xs tabular-nums">
             {formatNumber(pokemon.id)}
           </p>
-          <h2 className="truncate font-medium text-base">{pokemon.name}</h2>
+          <h2 className="truncate font-medium text-base">
+            {/* The button stretches over the whole card. */}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={onOpen}
+              className="outline-none after:absolute after:inset-0"
+            >
+              {pokemon.name}
+            </button>
+          </h2>
         </div>
         <div className="flex flex-wrap gap-1">
           {pokemon.types.map((type) => (

@@ -2,9 +2,11 @@
 
 import { MagnifyingGlassIcon, WarningCircleIcon } from "@phosphor-icons/react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 import { FilterBar } from "@/components/filter-bar"
 import { Pagination } from "@/components/pagination"
 import { PokemonCard, PokemonCardSkeleton } from "@/components/pokemon-card"
+import { PokemonDialog } from "@/components/pokemon-dialog"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -17,7 +19,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { type Filters, toQuery, usePokedexUrl } from "@/hooks/use-pokedex-url"
 import { api } from "@/lib/api"
-import type { PokemonPage } from "@/lib/pokemon"
+import type { Pokemon, PokemonPage } from "@/lib/pokemon"
 import { cn } from "@/lib/utils"
 
 const GRID = "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
@@ -25,15 +27,38 @@ const SKELETONS = Array.from({ length: 24 }, (_, index) => `skeleton-${index}`)
 
 export function Pokedex() {
   const { filters, page } = usePokedexUrl()
+  // Kept after closing, so the dialog doesn't go blank while it fades out.
+  const [selected, setSelected] = useState<Pokemon | null>(null)
+  const [isOpen, setIsOpen] = useState(false)
+
+  function open(pokemon: Pokemon) {
+    setSelected(pokemon)
+    setIsOpen(true)
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <FilterBar filters={filters} />
-      <Results filters={filters} page={page} />
+      <Results filters={filters} page={page} onOpen={open} />
+      {selected && (
+        <PokemonDialog
+          pokemon={selected}
+          open={isOpen}
+          onOpenChange={setIsOpen}
+          onSelect={setSelected}
+        />
+      )}
     </div>
   )
 }
 
-function Results({ filters, page }: { filters: Filters; page: number }) {
+type ResultsProps = {
+  filters: Filters
+  page: number
+  onOpen: (pokemon: Pokemon) => void
+}
+
+function Results({ filters, page, onOpen }: ResultsProps) {
   const query = toQuery(filters, page)
   const { data, error, isPlaceholderData, isFetching, refetch } = useQuery({
     queryKey: ["pokemon", query],
@@ -70,7 +95,7 @@ function Results({ filters, page }: { filters: Filters; page: number }) {
         >
           {data.items.map((pokemon) => (
             <li key={pokemon.id}>
-              <PokemonCard pokemon={pokemon} />
+              <PokemonCard pokemon={pokemon} onOpen={() => onOpen(pokemon)} />
             </li>
           ))}
         </ul>

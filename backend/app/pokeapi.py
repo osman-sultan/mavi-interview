@@ -46,3 +46,34 @@ class EvolutionNode(BaseModel):
 
 class EvolutionResource(BaseModel):
     chain: EvolutionNode
+
+
+class StatEntry(BaseModel):
+    base_stat: int
+    stat: Link
+
+
+class AbilityEntry(BaseModel):
+    ability: Link
+    is_hidden: bool
+
+
+class TranslatedName(BaseModel):
+    name: str
+    language: Link
+
+
+class AbilityResource(BaseModel):
+    name: str
+    names: list[TranslatedName]
+
+    @property
+    def english_name(self) -> str:
+        return next((n.name for n in self.names if n.language.name == "en"), self.name)
+
+
+class PokemonResource(BaseModel):
+    height: int  # In tenths of a metre.
+    weight: int  # In tenths of a kilogram.
+    stats: list[StatEntry]
+    abilities: list[AbilityEntry]

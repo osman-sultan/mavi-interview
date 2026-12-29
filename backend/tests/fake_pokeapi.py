@@ -78,6 +78,26 @@ def build_responses() -> dict[str, dict]:
         }
     for n, family in enumerate(FAMILIES, start=1):
         responses[f"evolution-chain/{n}"] = {"chain": evolution_nodes(family)[0]}
+    for n, name, english in [
+        (9, "static", "Static"),
+        (31, "lightning-rod", "Lightning Rod"),
+    ]:
+        responses[f"ability/{n}"] = {
+            "name": name,
+            "names": [
+                {"name": "translated", "language": link("language", 5, "fr")},
+                {"name": english, "language": link("language", 9, "en")},
+            ],
+        }
+    responses["pokemon/25"] = {
+        "height": 4,
+        "weight": 60,
+        "stats": [{"base_stat": 35, "stat": link("stat", 1, "hp")}],
+        "abilities": [
+            {"ability": link("ability", 9, "static"), "is_hidden": False},
+            {"ability": link("ability", 31, "lightning-rod"), "is_hidden": True},
+        ],
+    }
     return responses
 
 
