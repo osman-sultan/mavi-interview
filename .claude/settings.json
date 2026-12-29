@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "deny": [
+      "Read(./backend/.env)",
+      "Read(./frontend/.env*)"
+    ]
+  },
   "skillOverrides": {
     "diagnosing-bugs": "user-invocable-only",
     "prototype": "user-invocable-only",
