@@ -1,0 +1,53 @@
+{
+  "skills": {
+    "architect": {
+      "commit": "21a2ea88a5d73022a8f8079f6a710399e343113b",
+      "computedHash": "b2c440fa359b72e30115258c62df7c96713dcac1fee0abb9e18033901d8a9982",
+      "installMode": "copy",
+      "skillPath": "pstack/skills/architect/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "diagnosing-bugs": {
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
+      "installMode": "copy",
+      "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "fastapi": {
+      "commit": "c4a29bcdd871023468fe414ab6faf7b799aabe45",
+      "computedHash": "444555d7e48d591b31a658d8eab3037ca80653973de7b21c542e8eb6e8ca7aa5",
+      "installMode": "copy",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "00d00f6a6c64c5854dcfa5be1351d9f00c57383c",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "installMode": "copy",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "installMode": "copy",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "installMode": "copy",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

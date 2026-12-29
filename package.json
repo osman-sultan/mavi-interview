@@ -1,49 +1,17 @@
 {
   "name": "mavi-interview",
-  "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit",
-    "check": "bun run typecheck && bun run lint"
-  },
-  "dependencies": {
-    "@base-ui/react": "^1.10.0",
-    "@tanstack/react-query": "^5.109.0",
-    "class-variance-authority": "^0.7.1",
-    "cmdk": "^1.1.1",
-    "cn": "^0.5.2",
-    "lucide-react": "^1.96.0",
-    "next": "16.5.3",
-    "next-themes": "^0.4.6",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "recharts": "3.8.0",
-    "shadcn": "^4.24.1",
-    "sonner": "^2.0.8",
-    "tw-animate-css": "^1.5.0",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "24",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
-  },
-  "packageManager": "bun@1.4.4",
-  "ignoreScripts": [
-    "sharp",
-    "unrs-resolver"
-  ],
-  "trustedDependencies": [
-    "sharp",
-    "unrs-resolver"
-  ]
+    "setup": "git config core.hooksPath .githooks && bun install --cwd frontend && uv sync --directory backend",
+    "dev": "bun run --parallel dev:web dev:api",
+    "dev:web": "cd frontend && bun run dev",
+    "dev:api": "cd backend && uv run fastapi dev",
+    "check": "bun run --parallel check:types check:lint check:api check:tests",
+    "check:types": "cd frontend && bun run typecheck",
+    "check:lint": "cd frontend && bun run lint",
+    "check:api": "cd backend && uv run ruff check && uv run ruff format --check && uv run ty check",
+    "check:tests": "cd backend && uv run pytest -q",
+    "build": "cd frontend && bun run build",
+    "format": "cd frontend && bun run format; cd ../backend && uv run ruff check --fix && uv run ruff format"
+  }
 }
